@@ -1,0 +1,36 @@
+1. yt-dlp - Save videos from youtube.
+
+brew install yt-dlp ffmpeg deno
+
+yt-dlp -S "res:720,fps" --merge-output-format mp4 "VIDEO_URL"
+  
+2.  Cut into rallies, then strokes
+pip install "scenedetect[opencv]"
+scenedetect -i match.mp4 detect-adaptive split-video
+ffmpeg -ss 00:12:30 -i match.mp4 -t 8 -c:v libx264 -crf 18 -an rally.mp4
+
+3. Reuse existing work
+Resource	What it gives you
+ShuttleSet	36,492 labelled strokes across 44 pro singles matches, with hit frames
+FineBadminton	3,215 rally clips with layered descriptions, suited to video-language models
+TrackNetV3	Shuttle tracking, with a reported 97.5% accuracy
+BST	Stroke classification from player poses and the shuttle's path
+
+4. Fine-tune, don't train from scratch
+I'd start with stroke classification (smash, drop, clear, net shot) on ShuttleSet labels. 
+Run BST as a baseline, then fine-tune a pretrained model such as VideoMAE on short clips centred on each hit. 
+A single 16–24 GB GPU should be enough for the smaller versions.
+
+Split training and test data by match, not by clip. 
+Otherwise the model sees the same players and court in both, 
+and your accuracy will look better than it is.
+
+What should the model do: 
+recognize strokes, 
+analyze tactics, 
+give feedback on your own game, 
+or generate video? 
+
+If it's feedback on your own game, 
+include your own recordings early, 
+since models trained on broadcast footage often struggle with phone video from a club court. 
